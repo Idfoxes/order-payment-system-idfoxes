@@ -1,6 +1,15 @@
 spring:
   application:
     name: payment-stub
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/orders}
+    username: ${SPRING_DATASOURCE_USERNAME:user}
+    password: ${SPRING_DATASOURCE_PASSWORD:pass}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: ${SPRING_JPA_HIBERNATE_DDL_AUTO:none}
+    show-sql: ${SPRING_JPA_SHOW_SQL:false}
 
 stub:
   payment:
@@ -19,11 +28,11 @@ stub:
     exception-enabled: ${STUB_WAREHOUSE_EXCEPTION_ENABLED:false}
     exception-probability: ${STUB_WAREHOUSE_EXCEPTION_PROBABILITY:0.05}
     final-amount-min: ${STUB_WAREHOUSE_FINAL_AMOUNT_MIN:100}
-    final-amount-max: ${STUB_WAREHOUSE_FINAL_AMOUNT_MAX:10000}
+    final-amount-max: ${STUB_WAREHOUSE_FINAL_AMOUNT_MAX:500}
 
-# настройки Swagger
 springdoc:
   swagger-ui:
     path: /swagger-ui
+
 server:
   port: ${SERVER_PORT:8081}
