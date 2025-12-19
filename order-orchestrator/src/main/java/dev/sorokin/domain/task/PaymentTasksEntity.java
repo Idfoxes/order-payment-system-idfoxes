@@ -1,4 +1,4 @@
-package dev.sorokin.domain;
+package dev.sorokin.domain.task;
 
 import dev.sorokin.domain.enums.TaskStatus;
 import dev.sorokin.domain.enums.TaskStep;
@@ -47,7 +47,7 @@ public class PaymentTasksEntity {
     private Integer attempts;
 
     @Column(name = "next_attempt_at")
-    private Instant next_attempt_at;
+    private Instant nextAttemptAt;
 
     @Column(name = "locked_until")
     private Instant lockedUntil;

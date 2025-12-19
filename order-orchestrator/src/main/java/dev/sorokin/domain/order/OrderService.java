@@ -1,12 +1,13 @@
-package dev.sorokin.domain;
+package dev.sorokin.domain.order;
 
-import dev.sorokin.api.OrderCreateRequestDto;
+import dev.sorokin.domain.task.TaskService;
+import dev.sorokin.dto.OrderCreateRequestDto;
 import dev.sorokin.domain.enums.PaymentStatus;
-import dev.sorokin.domain.enums.TaskStatus;
-import dev.sorokin.domain.enums.TaskStep;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,9 +17,12 @@ import java.util.UUID;
 public class OrderService {
 
     private final OrderJpaRepository orderRepository;
-    private final PaymentTasksRepository tasksRepository;
+    private final TaskService taskService;
 
+    @Transactional
     public OrderEntity createOrder(OrderCreateRequestDto requestDto) {
+        validateOrderRequest(requestDto);
+
         var entity = OrderEntity.builder()
                 .address(requestDto.address())
                 .clientEstimate(requestDto.clientEstimate())
@@ -27,17 +31,16 @@ public class OrderService {
                 .build();
 
         entity = orderRepository.save(entity);
-
-        var task = PaymentTasksEntity.builder()
-                .orderId(entity.getId())
-                .taskStatus(TaskStatus.NEW)
-                .taskStep(TaskStep.AUTH)
-                .attempts(0)
-                .build();
-        tasksRepository.save(task);
+        taskService.createPaymentTask(entity.getId());
 
         log.info("Created order with id {} and payment task", entity.getId());
         return entity;
+    }
+
+    private void validateOrderRequest(OrderCreateRequestDto request) {
+        if (request.clientEstimate().compareTo(new BigDecimal("1000000")) > 0) {
+            throw new IllegalArgumentException("Client estimate cannot exceed 1,000,000");
+        }
     }
 
     public Optional<OrderEntity> findOrder(UUID id) {

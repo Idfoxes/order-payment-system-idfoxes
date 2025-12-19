@@ -1,8 +1,8 @@
 package dev.sorokin.poller;
 
-import dev.sorokin.domain.DispetcherService;
-import dev.sorokin.domain.PaymentTasksEntity;
-import dev.sorokin.domain.PaymentTasksRepository;
+import dev.sorokin.domain.service.DispatcherService;
+import dev.sorokin.domain.task.PaymentTasksEntity;
+import dev.sorokin.domain.task.PaymentTasksRepository;
 import dev.sorokin.domain.enums.TaskStatus;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.concurrent.CompletableFuture;
 @RequiredArgsConstructor
 public class PaymentTaskPoller {
     private final PaymentTasksRepository tasksRepository;
-    private final DispetcherService dispatcherService;
+    private final DispatcherService dispatcherService;
 
     private static final int DEFAULT_BATCH_SIZE = 10;
     private static final Duration LOCK_TTL = Duration.ofSeconds(30);

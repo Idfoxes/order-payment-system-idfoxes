@@ -1,14 +1,17 @@
-package dev.sorokin.domain;
+package dev.sorokin.domain.service;
 
 import dev.sorokin.api.payment.AuthorizationStatus;
 import dev.sorokin.api.payment.AuthorizePaymentRequestDto;
 import dev.sorokin.api.payment.CapturePaymentRequestDto;
 import dev.sorokin.api.warehouse.CalculatePricingRequestDto;
+import dev.sorokin.domain.task.PaymentTasksEntity;
+import dev.sorokin.domain.task.PaymentTasksRepository;
 import dev.sorokin.domain.enums.PaymentStatus;
 import dev.sorokin.domain.enums.TaskStatus;
 import dev.sorokin.domain.enums.TaskStep;
-import dev.sorokin.stub_client.PaymentStubClient;
-import dev.sorokin.stub_client.WarehouseStubClient;
+import dev.sorokin.domain.order.OrderJpaRepository;
+import dev.sorokin.stub_client.warehouse.WarehouseStubClient;
+import dev.sorokin.stub_client.payment.PaymentStubClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -19,7 +22,7 @@ import java.util.UUID;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class DispetcherService {
+public class DispatcherService  {
 
     private final PaymentTasksRepository tasksRepository;
     private final OrderJpaRepository orderRepository;
@@ -166,10 +169,10 @@ public class DispetcherService {
         } else {
             task.setTaskStatus(TaskStatus.FAILED_RETRYABLE);
             long backoffSeconds = 10L * attempts;
-            task.setNext_attempt_at(Instant.now().plusSeconds(backoffSeconds));
+            task.setNextAttemptAt(Instant.now().plusSeconds(backoffSeconds));
             task.setLockedUntil(null);
             log.info("Task {} marked FAILED_RETRYABLE, attempts={}, nextAttemptAt={}, reason={}",
-                    task.getId(), attempts, task.getNext_attempt_at(), reason);
+                    task.getId(), attempts, task.getNextAttemptAt(), reason);
         }
         tasksRepository.save(task);
     }
