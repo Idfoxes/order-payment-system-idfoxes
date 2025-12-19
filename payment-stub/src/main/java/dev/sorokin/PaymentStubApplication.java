@@ -9,9 +9,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @SpringBootApplication
 @ConfigurationPropertiesScan
 public class PaymentStubApplication {
-
     public static void main(String[] args) {
         SpringApplication.run(PaymentStubApplication.class, args);
     }
-
 }
